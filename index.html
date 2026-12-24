@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Für Mama</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noimageindex">
+<meta name="theme-color" content="#5a0d20">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+<link rel="preload" href="three.min.js" as="script">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--ease:cubic-bezier(.16,1,.3,1)}
+html{height:100%;background:#24040c}
+body{margin:0;min-height:100%;color:#fff4ee;font:400 17px/1.55 Archivo,system-ui,sans-serif;background:#24040c url(hoch.jpg) 50% 100%/cover fixed no-repeat}
+@media(min-aspect-ratio:1/1){body{background-image:url(quer.jpg)}}
+main{padding:44px 22px 26px}
+h1{margin:0;font-weight:560;font-stretch:118%;font-size:clamp(40px,11.5vw,76px);line-height:1;letter-spacing:-.045em}
+h1 b{display:block;font-weight:640;font-stretch:125%;font-size:min(47vw,40svh);line-height:.98;letter-spacing:-.07em;margin:-.07em 0 0 -.05em}
+h1 .z{display:block;font-size:clamp(25px,7.2vw,46px);font-weight:500;letter-spacing:-.025em;line-height:1.12;margin-top:.5em;opacity:.9}
+form{position:relative;margin-top:34px;max-width:420px}
+#o{display:flex;gap:7px}
+#o i{flex:1;max-width:48px;height:58px;border-radius:14px;background:#fff4ee26;font:640 28px/58px Archivo,sans-serif;font-stretch:112%;text-align:center;transition:background-color .3s,color .3s,transform .4s var(--ease)}#o i:nth-child(3){margin-right:14px}
+#o i.neu{background:#fff4ee4d}#o i.da{background:#fff4ee;color:#2c0711;transform:translateY(-3px)}
+input{position:absolute;inset:0;width:100%;height:58px;opacity:0;font-size:20px;border:0;cursor:text}
+form:focus-within #o i.neu{box-shadow:0 0 0 3px #ff4a5f}
+form.nein #o{animation:n .5s}@keyframes n{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+form.prueft #o i{animation:p .9s infinite alternate;animation-delay:calc(var(--i)*70ms)}@keyframes p{to{transform:translateY(-9px)}}
+#tipp{margin:14px 0 0;min-height:3.2em}#tipp span{display:block}#tipp .z{opacity:.75}
+@media(min-width:900px){main{padding:58px 5vw}}
+@media(max-height:620px){h1 b{font-size:min(38vw,30svh)}form{margin-top:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1 aria-label="Tặng mẹ. Für dich, Mama"><span lang="vi">Tặng<b>Mẹ</b></span><span class="z">Für dich, Mama</span></h1>
+<form autocomplete="off"><div id="o" aria-hidden="true"></div><input id="wort" type="text" maxlength="16" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Mật khẩu · Passwort" aria-describedby="tipp"></form>
+<p id="tipp" aria-live="polite"></p>
+</main>
+<noscript><p style="padding:22px">Bitte JavaScript einschalten.</p></noscript>
+<script>
+{
+const $=i=>document.getElementById(i),w=$('wort'),f=document.forms[0],sag=(a,b)=>{$('tipp').innerHTML='<span lang="vi"></span><span class="z"></span>';$('tipp').firstChild.textContent=a;$('tipp').lastChild.textContent=b};
+$('o').innerHTML=Array.from({length:7},(_,i)=>`<i style="--i:${i}"></i>`).join('');const o=[...$('o').children];
+sag('Mật khẩu có hai từ, bảy chữ cái.','Das Passwort hat zwei Wörter, sieben Buchstaben.');
+const rein=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[^a-z]/g,'').slice(0,7);
+const zeig=()=>{const v=rein(w.value);o.forEach((e,i)=>{e.textContent=(v[i]||'').toUpperCase();e.className=v[i]?'da':i==v.length?'neu':''});return v};zeig();
+const hol=()=>fetch('geschenk.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});let daten=hol();daten.catch(()=>{});let zu=false;
+async function auf(){const v=zeig();if(zu||v.length<7)return;zu=true;w.disabled=true;f.className='prueft';sag('Đang mở quà …','Wird ausgepackt …');
+ let b;try{b=await daten}catch{try{daten=hol();b=await daten}catch{zu=false;w.disabled=false;f.className='';sag('Không tải được. Mẹ thử lại nhé.','Laden hat nicht geklappt. Bitte noch mal versuchen.');return}}
+ let k;try{const s=crypto.subtle,roh=await s.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveKey']),key=await s.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:600000},roh,{name:'AES-GCM',length:256},false,['decrypt']);k=await s.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28))}
+ catch{f.className='nein';sag('Chưa đúng rồi. Mẹ thử lại nhé.','Noch nicht ganz. Versuch es noch mal.');setTimeout(()=>{zu=false;w.disabled=false;w.value='';f.className='';zeig();w.focus()},650);return}
+ const n=new DataView(k).getUint32(0,true),kopf=JSON.parse(new TextDecoder().decode(new Uint8Array(k,4,n))),u={};let p=4+n;for(const[name,l]of kopf.f){u[name]=URL.createObjectURL(new Blob([k.slice(p,p+l)],{type:'image/jpeg'}));p+=l}
+ const html=kopf.html.replace('{{ALLE}}',()=>JSON.stringify(u)).replace(/\{\{([\w-]+\.jpg)\}\}/g,(_,x)=>u[x]);
+ w.blur();setTimeout(()=>{scrollTo(0,0);document.open();document.write(html);document.close()},250)}
+w.oninput=()=>{if(zeig().length==7)setTimeout(auf,200)};w.onfocus=w.onblur=zeig;f.onsubmit=e=>{e.preventDefault();auf()};
+}
+</script>
+</body>
+</html>
